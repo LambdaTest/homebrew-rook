@@ -25,6 +25,12 @@ class Rook < Formula
   license "Apache-2.0"
   version "0.1.24"
 
+  bottle do
+    root_url "https://github.com/LambdaTest/homebrew-rook/releases/download/rook-0.1.24"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e141e06bb9b32579b856def72db361701de52683fec80e037df1b16aa47b1800"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3f28e7c571b6e82d50404dcfd28237c287f0e6d553da61e0e53699c02856d0c3"
+  end
+
   # :build, safely this time. node/npm are only invoked inside `def
   # install` below. A previous attempt at this same scoping (reverted —
   # see git history) broke real installs: the npm-published launcher's
