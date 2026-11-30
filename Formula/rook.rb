@@ -6,7 +6,7 @@ require "json"
 class Rook < Formula
   desc "Agent assurance from the terminal"
   homepage "https://github.com/LambdaTest/rook"
-  url "https://registry.npmjs.org/@testmuai/rook/-/rook-0.1.22.tgz"
+  url "https://registry.npmjs.org/@testmuai/rook/-/rook-0.1.24.tgz"
   # KNOWN, DELIBERATE: brew style reports FormulaAudit/ComponentsOrder on the
   # version line below (it wants version before sha256). Do NOT reorder these
   # three lines, and do NOT run `brew style --fix` on them. The release
@@ -21,15 +21,9 @@ class Rook < Formula
   # allow cops to be disabled in casks and formulae"), so the directive is
   # itself an offense. The shipping lambdatest/homebrew-kane tap carries this
   # same offense on the same lines.
-  sha256 "b5d4d7a9873e6b3fa1390cf6284dba21b23db1ce6c550c025f0f22c4ffb90369" # patched by update-formula.yml (Task 9)
+  sha256 "887416efcd81983b2fc92b41c4bf351b4e63d58107e1bd3fcdc959b2898cf916" # patched by update-formula.yml (Task 9)
   license "Apache-2.0"
-  version "0.1.22"
-
-  bottle do
-    root_url "https://github.com/LambdaTest/homebrew-rook/releases/download/rook-0.1.22"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f70358eb4a214f29c31efcbca1b1b8499f79d1f7f60dc4374fcdba4e5d189d57"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "52522dded68b75c5bc057a29a8e7ed17d029209c98b1cd3da96e3c8ed94f440f"
-  end
+  version "0.1.24"
 
   # :build, safely this time. node/npm are only invoked inside `def
   # install` below. A previous attempt at this same scoping (reverted —
