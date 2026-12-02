@@ -8,7 +8,7 @@ This repository only carries `Formula/rook.rb` and the workflows that keep it cu
 
 1. The private release pipeline publishes `@testmuai/rook` to npm, creates the `vX.Y.Z` release on `LambdaTest/rook` with one `rook-X.Y.Z-<platform>.tar.gz` per platform, and then sends a `formula-update` repository_dispatch here with the version.
 2. `update-formula.yml` reads the sha256 GitHub records for each of the four macOS and Linux tarballs on that release, rewrites `version` and each platform's `url` and `sha256` in `Formula/rook.rb`, lands that on `main` through a PR, and dispatches **brew-smoke**.
-3. `brew-smoke.yml` installs from the tap on arm64 and Intel macOS and on x86_64 and arm64 Linux, checks the version, and runs `brew test`, `brew style` and `brew audit`. Dispatched on a branch, it tests that branch's formula.
+3. `brew-smoke.yml` installs from the tap on arm64 and Intel macOS and on x86_64 and arm64 Linux, checks the version, and runs `brew test` and `brew style`. Dispatched on a branch, it tests that branch's formula.
 
 The formula installs the release tarball on every platform. There are no bottles: nothing is compiled, and the tarball carries rook's own runtime.
 
@@ -27,7 +27,7 @@ gh workflow run "Update Homebrew Formula" --repo LambdaTest/homebrew-rook -f ver
 ```
 
 > [!CAUTION]
-> `update-formula.yml` finds the formula's `version` line and each platform's `url` line, with its `sha256` on the next line, by pattern. It fails unless each matches exactly once. Keep one `version` line and keep each `sha256` directly under its `url`.
+> `update-formula.yml` finds the formula's `version` line and each platform's `url` line, with its `sha256` on the next line, by pattern. It fails unless each matches exactly once. Keep one `version` line and keep each `sha256` directly under its `url`. `brew audit` reports that `version` line as redundant with the URLs; it stays, because the private release pipeline and `brew-smoke` read the version from it.
 
 ## Tests
 

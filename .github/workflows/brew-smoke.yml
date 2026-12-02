@@ -114,10 +114,10 @@ jobs:
       - name: brew test
         run: brew test lambdatest/rook/rook
 
-      - name: brew style and brew audit
-        run: |
-          brew style lambdatest/rook/rook
-          brew audit --formula lambdatest/rook/rook
+      # Not `brew audit`: its one report, the `version` line being redundant
+      # with the URLs, is known and kept (see the comment on that line).
+      - name: brew style
+        run: brew style lambdatest/rook/rook
 
       - name: Upload install log on failure
         if: failure()

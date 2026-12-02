@@ -7,6 +7,8 @@ class Rook < Formula
   desc "Agent assurance from the terminal"
   homepage "https://github.com/LambdaTest/rook"
   # update-formula.yml rewrites this line and every url/sha256 pair below.
+  # `brew audit` reports it as redundant with the version in the URLs. It stays:
+  # the release pipeline and brew-smoke read the formula's version from it.
   version "0.1.26"
   license "Apache-2.0"
 
