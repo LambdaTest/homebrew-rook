@@ -15,11 +15,6 @@ const root = mkdtempSync(join(tmpdir(), "rook-version-order-"));
 after(() => rmSync(root, { recursive: true, force: true }));
 const bin = join(root, "bin");
 mkdirSync(bin);
-if (process.platform === "darwin") {
-  const gsed = spawnSync("bash", ["-c", "command -v gsed"], { encoding: "utf8" });
-  assert.equal(gsed.status, 0, "GNU sed is required, matching the workflow's Ubuntu runner");
-  symlinkSync(gsed.stdout.trim(), join(bin, "sed"));
-}
 
 function fixture(version, name = "fixture-") {
   const dir = mkdtempSync(join(root, name));
@@ -29,13 +24,22 @@ function fixture(version, name = "fixture-") {
   return dir;
 }
 
+// The release the "Read the release" step would have fetched for `version`.
+function release(dir, version) {
+  const path = join(dir, `release-${version}.json`);
+  const tags = ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64"];
+  writeFileSync(path, JSON.stringify({
+    assets: tags.map(tag => ({ name: `rook-${version}-${tag}.tar.gz`, digest: `sha256:${"c".repeat(64)}` })),
+  }));
+  return path;
+}
+
 function run(body, dir, version, extra = {}) {
   return spawnSync("bash", ["-e", "-o", "pipefail", "-c", body], {
     cwd: dir, encoding: "utf8",
     env: {
       ...process.env, PATH: `${bin}:${process.env.PATH}`, VERSION: version, ...extra,
-      TARBALL_URL: `https://registry.npmjs.org/@testmuai/rook/-/rook-${version}.tgz`,
-      SHA256: "c".repeat(64), GITHUB_OUTPUT: join(dir, "outputs"),
+      RELEASE_JSON: release(dir, version), GITHUB_OUTPUT: join(dir, "outputs"),
     },
   });
 }
@@ -71,7 +75,8 @@ for (const [current, requested, allowed] of [
     if (allowed) {
       assert.equal(r.status, 0, r.stderr + r.stdout);
       assert.equal(version(dir), requested);
-      assert.match(readFileSync(join(dir, "Formula/rook.rb"), "utf8"), /system "npm", "install", "--ignore-scripts"/);
+      assert.ok(readFileSync(join(dir, "Formula/rook.rb"), "utf8")
+        .includes(`/releases/download/v${requested}/rook-${requested}-darwin-arm64.tar.gz"`));
     } else {
       assert.notEqual(r.status, 0, "unsafe update returned success");
       assert.match(r.stderr + r.stdout, /::error::/);
