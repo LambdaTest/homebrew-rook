@@ -1,0 +1,118 @@
+name: upgrade-check (temporary)
+
+# One-time check for this branch, removed before review: `rook update` from
+# 0.1.24 upgrades to this branch's formula (0.1.26 from the tarballs) and
+# confirms the new version. Two starting points: today's bottled keg, and a keg
+# this branch's formula installed (pinned back to 0.1.24's tarballs).
+#
+# `rook update` runs `brew upgrade` with HOMEBREW_AUTO_UPDATE_SECS=0, which
+# refreshes the tap from its remote's main. So the tap's remote is a local bare
+# repository whose main moves from the old formula to this branch's.
+on:
+  push:
+    branches: [chore/AA-957]
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  upgrade:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-latest]
+        from: [bottle, tarball]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - if: runner.os == 'Linux'
+        uses: Homebrew/actions/setup-homebrew@b35a29a0f83ee8b8ca07b219fc8db3d7bb88ab49 # 2026.08.10.2
+
+      - name: Point the tap at a local main holding the 0.1.24 formula
+        env:
+          HEAD_SHA: ${{ github.sha }}
+          FROM: ${{ matrix.from }}
+          # Tap main with the 0.1.24 formula and its bottles (#26).
+          BOTTLED_0124: 743d91351618858c968b09889b87ce6c43ff68c2
+        run: |
+          set -euo pipefail
+          brew tap lambdatest/rook
+          TAP="$(brew --repository lambdatest/rook)"
+          git -C "$TAP" fetch --quiet origin "$HEAD_SHA" "$BOTTLED_0124"
+          git -C "$TAP" config user.name ci
+          git -C "$TAP" config user.email ci@example.invalid
+          if [ "$FROM" = bottle ]; then
+            OLD="$BOTTLED_0124"
+          else
+            git -C "$TAP" checkout --quiet --detach "$HEAD_SHA"
+            python3 - "$TAP/Formula/rook.rb" <<'PY'
+          import sys
+          path = sys.argv[1]
+          src = open(path).read()
+          pairs = {
+              "e9b6b0115df602ef1f340bbea0ed59b9976bd439a5af211f17c79cb5f2d249af": "20e0e54f920f921e1c82a91e6f19b17c9bf1148a81550f3461630db1fc689d65",
+              "96d20fe7fa1bb8fc07a9399ed9d37cfe9f09101b8db52cf46f90c72c448b9022": "666472701c302822a16068a4f6e1003f53c98b4d959124f42cc9cb798efdd595",
+              "a1e34effab2506baa15748d7565bab917702dd6def5fb78fb7c1c33e96d79ff6": "13c4dd21971a5858cea080e9cbfd546e94fb3d8c52902a6620c1cd871f67a1cd",
+              "eab84b38e79ed0b54c3639234ece9125db550c7d859bd4e017f29d838756a750": "aefb2e4438689128979c2c34b2b6bce6527d21b84552f64517cbb68ae75d8070",
+          }
+          for new, old in pairs.items():
+              assert src.count(new) == 1, new
+              src = src.replace(new, old)
+          src = src.replace("0.1.26", "0.1.24")
+          open(path, "w").write(src)
+          PY
+            git -C "$TAP" commit --quiet -am "rook 0.1.24 from the tarballs"
+            OLD="$(git -C "$TAP" rev-parse HEAD)"
+          fi
+          # The upgrade target: this branch's files, as a fast-forward of OLD.
+          NEW="$(git -C "$TAP" commit-tree "${HEAD_SHA}^{tree}" -p "$OLD" -m "this branch")"
+          REMOTE="$RUNNER_TEMP/tap.git"
+          git init --quiet --bare "$REMOTE"
+          git -C "$TAP" push --quiet "$REMOTE" "$OLD:refs/heads/main"
+          git -C "$TAP" remote set-url origin "$REMOTE"
+          git -C "$TAP" fetch --quiet origin
+          git -C "$TAP" checkout --quiet -B main origin/main
+          printf 'TAP=%s\nREMOTE=%s\nNEW=%s\n' "$TAP" "$REMOTE" "$NEW" >> "$GITHUB_ENV"
+
+      - name: Install 0.1.24
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          brew trust --formula lambdatest/rook/rook
+          brew install lambdatest/rook/rook 2>&1 | tee install.log
+          rook --version | tee version-before.txt
+          grep -q 0.1.24 version-before.txt
+
+      - name: Move the tap's main to this branch
+        run: git -C "$TAP" push --quiet "$REMOTE" "$NEW:refs/heads/main"
+
+      - name: rook update
+        run: |
+          set -uo pipefail
+          ROOK_HOME="$(mktemp -d)" rook update < /dev/null 2>&1 | tee update.log
+          rc="${PIPESTATUS[0]}"
+          echo "rook update exit: $rc"
+          [ "$rc" -eq 0 ]
+
+      - name: The new keg is the tarball install at 0.1.26
+        run: |
+          set -euo pipefail
+          rook --version | tee version-after.txt
+          grep -q 0.1.26 version-after.txt
+          KEG="$(brew --prefix)/opt/rook"
+          jq -r .name "$KEG/libexec/lib/node_modules/@testmuai/rook/package.json"
+          cat "$KEG/rook-keg-marker.json"
+          ls "$KEG/libexec/lib/node_modules/@testmuai/rook/node_modules/@testmuai/"
+          git -C "$TAP" rev-parse HEAD
+          brew deps lambdatest/rook/rook
+          brew test lambdatest/rook/rook
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upgrade-${{ matrix.os }}-${{ matrix.from }}
+          path: |
+            install.log
+            update.log
+          if-no-files-found: ignore
