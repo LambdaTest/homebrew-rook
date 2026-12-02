@@ -37,8 +37,8 @@ brew untap lambdatest/rook              # after uninstalling, to remove the tap 
 
 ## What you get
 
-- **A self-contained `rook`.** The formula bundles its own Node runtime, so nothing on your machine needs Node.
-- **Bottles** for arm64 macOS 15 (Sequoia) and x86_64 Linux. Everything else (older macOS, Intel Macs and arm64 Linux) builds from source, which needs Homebrew's `node` at build time only.
+- **A self-contained `rook`.** The formula installs rook's own executable, so nothing on your machine needs Node.
+- **The same install everywhere.** arm64 and Intel macOS and x86_64 and arm64 Linux each install that platform's tarball from the rook release, with nothing to compile.
 - **Stable releases only.** Pre-release versions of rook are published to npm, not to this tap.
 
 ### If you tapped before the formula moved here
