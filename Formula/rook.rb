@@ -35,7 +35,9 @@ class Rook < Formula
   end
 
   def install
-    tag = "#{OS.mac? ? "darwin" : "linux"}-#{Hardware::CPU.arm? ? "arm64" : "x64"}"
+    os = OS.mac? ? "darwin" : "linux"
+    arch = Hardware::CPU.arm? ? "arm64" : "x64"
+    tag = "#{os}-#{arch}"
 
     # The keg is laid out as an npm global install of @testmuai/rook, as every
     # earlier version of this formula laid it out. `rook update` recognises a
@@ -50,8 +52,8 @@ class Rook < Formula
 
     # The tarball's package name marks a curl install, which `rook update`
     # would report as a conflict inside a keg. This keg is the published package.
-    manifest = JSON.parse((pkg/"package.json").read)
-    (pkg/"package.json").atomic_write "#{JSON.pretty_generate(manifest.merge("name" => "@testmuai/rook"))}\n"
+    manifest = JSON.pretty_generate(JSON.parse((pkg/"package.json").read).merge("name" => "@testmuai/rook"))
+    (pkg/"package.json").atomic_write "#{manifest}\n"
 
     # The executable finds its main package through ROOK_MAIN_PACKAGE and
     # checks that it is rook at the executable's own version.
@@ -67,7 +69,8 @@ class Rook < Formula
     # the package. Homebrew's INSTALL_RECEIPT.json names no formula, so it
     # cannot say the keg is rook's. Written atomically, so a failed write never
     # leaves a truncated marker. No absolute paths in it.
-    (prefix/"rook-keg-marker.json").atomic_write "#{JSON.generate({ v: 1, formula: name, version: version.to_s })}\n"
+    marker = JSON.generate({ v: 1, formula: name, version: version.to_s })
+    (prefix/"rook-keg-marker.json").atomic_write "#{marker}\n"
 
     bin.install_symlink libexec/"bin/rook"
   end
