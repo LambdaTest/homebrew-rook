@@ -12,7 +12,6 @@
 [![brew-smoke](https://github.com/LambdaTest/homebrew-rook/actions/workflows/brew-smoke.yml/badge.svg?branch=main)](https://github.com/LambdaTest/homebrew-rook/actions/workflows/brew-smoke.yml)
 [![test-scripts](https://github.com/LambdaTest/homebrew-rook/actions/workflows/test-scripts.yml/badge.svg?branch=main)](https://github.com/LambdaTest/homebrew-rook/actions/workflows/test-scripts.yml)
 [![npm](https://img.shields.io/npm/v/@testmuai/rook?label=rook&color=cb3837)](https://www.npmjs.com/package/@testmuai/rook)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 </div>
 
@@ -57,7 +56,11 @@ git -C "$(brew --repository lambdatest/rook)" reset --hard origin/main
 
 rook is developed and supported in [LambdaTest/rook](https://github.com/LambdaTest/rook). Report install problems there with [an issue](https://github.com/LambdaTest/rook/issues/new/choose), and include `brew config` and the failing command's output.
 
+## License
+
+This tap (formula and scripts) is [Apache-2.0](LICENSE). The rook CLI it installs is proprietary and governed by the TestMu AI Terms of Service: https://www.testmuai.com/legal/terms-of-service/
+
 <div align="center">
 <br>
-<sub>Licensed under <a href="LICENSE">Apache 2.0</a>, the same as rook · Made by <a href="https://www.testmuai.com">TestMu AI</a> (formerly LambdaTest)</sub>
+<sub>Made by <a href="https://www.testmuai.com">TestMu AI</a> (formerly LambdaTest)</sub>
 </div>

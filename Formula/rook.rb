@@ -10,7 +10,9 @@ class Rook < Formula
   # `brew audit` reports it as redundant with the version in the URLs. It stays:
   # the release pipeline and brew-smoke read the formula's version from it.
   version "0.1.26"
-  license "Apache-2.0"
+  # Proprietary: governed by the TestMu AI Terms of Service
+  # https://www.testmuai.com/legal/terms-of-service/
+  license :cannot_represent
 
   # The release's own tarballs, one per platform. Each holds rook's executable
   # and the files it reads, so nothing is built or fetched at install time.
