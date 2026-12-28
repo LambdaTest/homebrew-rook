@@ -9,7 +9,7 @@ class Rook < Formula
   # update-formula.yml rewrites this line and every url/sha256 pair below.
   # `brew audit` reports it as redundant with the version in the URLs. It stays:
   # the release pipeline and brew-smoke read the formula's version from it.
-  version "0.2.4"
+  version "0.3.0"
   # Proprietary: governed by the TestMu AI Terms of Service
   # https://www.testmuai.com/legal/terms-of-service/
   license :cannot_represent
@@ -18,23 +18,23 @@ class Rook < Formula
   # and the files it reads, so nothing is built or fetched at install time.
   on_macos do
     on_arm do
-      url "https://github.com/LambdaTest/rook/releases/download/v0.2.4/rook-0.2.4-darwin-arm64.tar.gz"
-      sha256 "ea57cbaf4a0e5b4ffa13e67aa0a5221d35dbabec199873fcdffcd66698d7c732"
+      url "https://github.com/LambdaTest/rook/releases/download/v0.3.0/rook-0.3.0-darwin-arm64.tar.gz"
+      sha256 "4f3cfc3e8a85089c34e7f460c7ffec48af45c488740b2770e3620446a72bbb47"
     end
     on_intel do
-      url "https://github.com/LambdaTest/rook/releases/download/v0.2.4/rook-0.2.4-darwin-x64.tar.gz"
-      sha256 "33286badf6f2512b1d65ecc5887b209400232fb53aae6fba5f49cccca9fc31a1"
+      url "https://github.com/LambdaTest/rook/releases/download/v0.3.0/rook-0.3.0-darwin-x64.tar.gz"
+      sha256 "6cd3f6e971283527a87ad5bb640788ef19d8af903f98add53e8c8ce8f0fa9296"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/LambdaTest/rook/releases/download/v0.2.4/rook-0.2.4-linux-arm64.tar.gz"
-      sha256 "d86391b2a7f4071d089b0c414f1283ba0d3b8db3712dfae43a4f9fbce15b1df7"
+      url "https://github.com/LambdaTest/rook/releases/download/v0.3.0/rook-0.3.0-linux-arm64.tar.gz"
+      sha256 "c2be3aec583766a5a9b07dadafdc9c219817fab90c1ae48fb76262d561d6d5c1"
     end
     on_intel do
-      url "https://github.com/LambdaTest/rook/releases/download/v0.2.4/rook-0.2.4-linux-x64.tar.gz"
-      sha256 "b0f0de61fab1f36086171eaa5b903d57cc3587606514175706d2b9cf989f2b24"
+      url "https://github.com/LambdaTest/rook/releases/download/v0.3.0/rook-0.3.0-linux-x64.tar.gz"
+      sha256 "8030499dab1b315a9f9e935a8fc14d8171cb126048efa7213c11db136ce912ae"
     end
   end
 
